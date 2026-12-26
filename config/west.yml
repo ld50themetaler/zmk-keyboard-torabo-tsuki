@@ -11,11 +11,11 @@ manifest:
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: v0.2
+      revision: main
       import: app/west.yml
     - name: zmk-component-ble-micro-pro
       remote: sekigon-gonnoc
-      revision: v0.2
+      revision: main
     - name: zmk-driver-kscan-74hc164-matrix
       remote: sekigon-gonnoc
     - name: zmk-feature-status-led
@@ -23,7 +23,7 @@ manifest:
       revision: main
     - name: zmk-feature-cdc-acm-bootloader-trigger
       remote: sekigon-gonnoc
-      revision: v0.2
+      revision: main
     - name: zmk-feature-non-lipo-battery-management
       remote: sekigon-gonnoc
       revision: main
@@ -32,7 +32,7 @@ manifest:
       revision: torabo-tsuki
     - name: prospector-zmk-module
       remote: prospector
-      revision: v2.2b
+      revision: main
       path: modules/prospector-zmk-module
   self:
     path: config
