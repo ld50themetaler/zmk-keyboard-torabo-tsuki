@@ -53,82 +53,101 @@
         };
     };
 
+    runtime_combo_defaults {
+        compatible = "cormoran,runtime-combo-defaults";
+
+        combo_right_click {
+            slot = <0>;
+            key-positions = <21 22>;
+            bindings = <&mkp RCLK>;
+            display-name = "右クリック";
+        };
+
+        combo_left_click {
+            slot = <1>;
+            key-positions = <22 23>;
+            bindings = <&mkp LCLK>;
+            display-name = "左クリック";
+        };
+
+        combo_middle_click {
+            slot = <2>;
+            key-positions = <22 24>;
+            bindings = <&mkp MCLK>;
+            display-name = "ホイール";
+        };
+
+        combo_right_left_click {
+            slot = <3>;
+            key-positions = <26 27>;
+            bindings = <&mkp LCLK>;
+            display-name = "右手 左クリック";
+        };
+
+        combo_right_right_click {
+            slot = <4>;
+            key-positions = <27 28>;
+            bindings = <&mkp RCLK>;
+            display-name = "右手 右クリック";
+        };
+
+        combo_right_middle_click {
+            slot = <5>;
+            key-positions = <25 27>;
+            bindings = <&mkp MCLK>;
+            display-name = "右手 ホイール";
+        };
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
         layer_0 {
             bindings = <
             &mt LGUI QUOT   &kp COMMA &lt 5 DOT   &kp P          &kp Y                                       &kp F     &kp G        &kp C       &kp R     &kp L
-            &kp A           &kp O     &mt LCTRL E &kp U          &kp I                                       &kp D     &kp H        &mt RCTRL T &kp N     &kp S
+            &kp A           &kp O     &mt LCTRL E &kp U          &kp I                                       &kp D     &kp H        &mt RCTRL T &lt 4 N   &kp S
             &mt LSHIFT SEMI &kp Q     &kp J       &kp K          &kp X                                       &kp B     &kp M        &kp W       &kp V     &mt RSHIFT Z
-            &mo 6           &kp LGUI  &kp LALT    &mt LALT BSPC  &mo 2 &mt LSHIFT SPACE      &mt RCTRL ENTER &mo 3     &mt RALT TAB &trans      &trans    &mo 6
+            &mo 3           &kp LGUI  &kp LALT    &mt LALT BSPC  &mo 1 &mt LSHIFT SPACE      &mt RCTRL ENTER &mo 2     &mt RALT TAB &trans      &trans    &mo 3
             >;
         };
 
         layer_1 {
             bindings = <
-            &trans  &trans     &trans     &trans     &mkp MB5                &mkp MB5     &trans     &trans     &trans     &trans
-            &trans  &mkp RCLK  &mo 6      &mkp LCLK  &mkp MCLK               &mkp MCLK    &mkp LCLK  &mo 6      &mkp RCLK  &trans
-            &trans  &trans     &trans     &trans     &mkp MB4                &mkp MB4     &mkp LCLK  &mo 6      &mkp RCLK  &trans
-            &trans  &trans     &trans     &trans     &trans  &trans  &trans  &trans       &trans     &trans     &trans     &trans
+            &kp F1         &kp F2  &kp F3       &kp F4          &kp F5                  &trans            &kp HOME   &kp PG_DN  &kp PG_UP   &kp END
+            &kp F6         &kp F7  &mt LCTRL F8 &kp F9          &kp F10                 &macro_alt_grave  &kp LEFT   &kp DOWN   &kp UP      &kp RIGHT
+            &mt LSHIFT F11 &kp F12 &kp PSCRN    &kp PAUSE_BREAK &kp INS                 &mkp MCLK         &mkp LCLK  &mo 4      &mkp RCLK   &trans
+            &trans         &trans  &trans       &mt LALT DEL    &trans  &trans  &trans  &mo 3             &trans     &trans     &trans      &trans
             >;
         };
 
         layer_2 {
             bindings = <
-            &kp F1         &kp F2  &kp F3    &kp F4          &kp F5                  &trans            &kp HOME   &kp PG_DN  &kp PG_UP   &kp END
-            &kp F6         &kp F7  &kp F8    &kp F9          &kp F10                 &macro_alt_grave  &kp LEFT   &kp DOWN   &kp UP      &kp RIGHT    
-            &mt LSHIFT F11 &kp F12 &kp PSCRN &kp PAUSE_BREAK &kp INS                 &mkp MCLK         &mkp LCLK  &mo 6      &mkp RCLK   &trans
-            &trans         &trans  &trans    &mt LALT DEL    &trans  &trans  &trans  &mo 4             &trans     &trans     &trans      &trans       
+            &kp N1  &kp N2           &kp N3  &kp N4    &kp N5                  &kp N6    &kp N7         &kp N8     &kp N9     &kp N0
+            &trans  &macro_alt_grave &kp ESC &kp ENTER &kp TAB                 &kp LBKT  &kp RBKT       &kp SLASH  &kp EQUAL  &kp MINUS
+            &trans  &trans           &trans  &trans    &trans                  &kp GRAVE &kp BACKSLASH  &trans     &trans     &trans
+            &trans  &trans           &trans  &trans    &mo 3  &trans   &trans  &trans    &trans         &trans     &trans     &trans
             >;
         };
 
         layer_3 {
             bindings = <
-            &kp N1  &kp N2  &kp N3  &kp N4  &kp N5                  &kp N6    &kp N7         &kp N8     &kp N9     &kp N0
-            &trans  &trans  &kp ESC &trans  &kp TAB                 &kp LBKT  &kp RBKT       &kp SLASH  &kp EQUAL  &kp MINUS
-            &trans  &trans  &trans  &trans  &trans                  &kp GRAVE &kp BACKSLASH  &trans     &trans     &trans
-            &trans  &trans  &trans  &trans  &mo 4  &trans   &trans  &trans    &trans         &trans     &trans     &trans
+            &bt BT_SEL 0    &bt BT_SEL 1  &bt BT_SEL 2 &bt BT_SEL 3  &bt BT_SEL 4                    &bt BT_CLR  &trans  &trans      &trans      &bt BT_CLR_ALL
+            &studio_unlock  &sys_reset    &bootloader  &trans        &trans                          &trans      &trans  &bootloader &sys_reset  &studio_unlock
+            &trans          &trans        &trans       &trans        &trans                          &trans      &trans  &trans      &trans      &trans
+            &trans          &trans        &trans       &trans        &trans  &trans          &trans  &trans      &trans  &trans      &trans      &trans
             >;
         };
 
         layer_4 {
             bindings = <
-            &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2 &bt BT_SEL 3  &bt BT_SEL 4                    &bt BT_CLR  &trans  &trans  &trans  &bt BT_CLR_ALL
-            &trans        &trans        &trans       &trans        &trans                          &trans      &trans  &trans  &trans  &trans
-            &trans        &trans        &trans       &trans        &trans                          &trans      &trans  &trans  &trans  &trans
-            &trans        &trans        &trans       &trans        &trans  &trans          &trans  &trans      &trans  &trans  &trans  &trans
+            &trans     &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans
+            &kp LCTRL  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans
+            &kp LSHIFT &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &kp RSHIFT
+            &trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
             >;
         };
 
         layer_5 {
-            bindings = <
-            &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans
-            &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans
-            &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans
-            &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-            >;
-        };
-
-        layer_6 {
-            bindings = <
-            &trans     &trans  &trans  &trans  &bootloader             &bootloader  &trans  &trans  &trans  &trans
-            &kp LCTRL  &trans  &trans  &trans  &trans                  &trans       &trans  &trans  &trans  &trans
-            &kp LSHIFT &trans  &trans  &trans  &trans                  &trans       &trans  &trans  &trans  &kp RSHIFT
-            &trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans       &trans  &trans  &trans  &trans
-            >;
-        };
-
-        layer_7 {
-            bindings = <
-            &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans
-            &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans
-            &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans
-            &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-            >;
-        };
-
-        layer_8 {
             bindings = <
             &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans
             &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans

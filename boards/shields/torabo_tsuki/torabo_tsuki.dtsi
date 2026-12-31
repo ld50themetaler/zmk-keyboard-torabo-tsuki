@@ -156,8 +156,8 @@
 
         /*   optional features   */
         power-gpios = <&bmp 14 GPIO_ACTIVE_HIGH>;
-        snipe-layers = <5>;
-        scroll-layers = <6>;
+        // snipe-layers = <5>;
+        // scroll-layers = <6>;
         // automouse-layer = <1>;
     };
 };
