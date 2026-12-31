@@ -196,6 +196,7 @@ static int reg_write(const struct device *dev, uint8_t reg, uint8_t val) {
     if (unlikely(err != 0)) {
         return err;
     }
+    k_busy_wait(T_CLOCK_ON_DELAY_US);
 
     // write the target register
     err = _reg_write(dev, reg, val);
@@ -260,37 +261,6 @@ static int motion_burst_read(const struct device *dev, uint8_t *buf, size_t burs
     return 0;
 }
 
-/** Writing an array of registers in sequence, used in power-up register initialization and running
- * mode switching */
-static int burst_write(const struct device *dev, const uint8_t *addr, const uint8_t *buf,
-                       size_t size) {
-    int err;
-
-    // enable spi clock
-    err = _reg_write(dev, PMW3610_REG_SPI_CLK_ON_REQ, PMW3610_SPI_CLOCK_CMD_ENABLE);
-    if (unlikely(err != 0)) {
-        return err;
-    }
-
-    /* Write data */
-    for (size_t i = 0; i < size; i++) {
-        err = _reg_write(dev, addr[i], buf[i]);
-
-        if (err) {
-            LOG_ERR("Burst write failed on SPI write (data)");
-            return err;
-        }
-    }
-
-    // disable spi clock to save power
-    err = _reg_write(dev, PMW3610_REG_SPI_CLK_ON_REQ, PMW3610_SPI_CLOCK_CMD_DISABLE);
-    if (unlikely(err != 0)) {
-        return err;
-    }
-
-    return 0;
-}
-
 static int check_product_id(const struct device *dev) {
     uint8_t product_id = 0x01;
     int err = reg_read(dev, PMW3610_REG_PRODUCT_ID, &product_id);
@@ -321,22 +291,45 @@ static int set_cpi(const struct device *dev, uint32_t cpi) {
     }
 
     // Convert CPI to register value
-    uint8_t value = (cpi / 200);
+    uint8_t value = (uint8_t)(cpi / 200) & 0x1F;
+    uint8_t res_reg = PMW3610_REG_RES_STEP & 0x7F;
+    uint8_t rb = 0;
+    int err = 0;
     LOG_INF("Setting CPI to %u (reg value 0x%x)", cpi, value);
 
-    /* set the cpi */
-    uint8_t addr[] = {0x7F, PMW3610_REG_RES_STEP, 0x7F};
-    uint8_t data[] = {0xFF, value, 0x00};
-    int err = burst_write(dev, addr, data, 3);
-    if (err) {
-        LOG_ERR("Failed to set CPI");
-        return err;
+    for (int attempt = 0; attempt < 3; attempt++) {
+        err = _reg_write(dev, PMW3610_REG_SPI_CLK_ON_REQ, PMW3610_SPI_CLOCK_CMD_ENABLE);
+        if (err) {
+            break;
+        }
+        k_busy_wait(T_CLOCK_ON_DELAY_US);
+
+        err = _reg_write(dev, PMW3610_REG_SPI_PAGE0, PMW3610_REG_SPI_PAGE1);
+        if (!err) {
+            err = _reg_write(dev, res_reg, value);
+        }
+        if (!err) {
+            err = reg_read(dev, res_reg, &rb);
+        }
+        (void)_reg_write(dev, PMW3610_REG_SPI_PAGE0, 0x00);
+        (void)_reg_write(dev, PMW3610_REG_SPI_CLK_ON_REQ, PMW3610_SPI_CLOCK_CMD_DISABLE);
+
+        if (err) {
+            break;
+        }
+        if ((rb & 0x1F) == value) {
+            struct pixart_data *dev_data = dev->data;
+            dev_data->curr_cpi = cpi;
+            LOG_INF("PMW3610 CPI verified: %u (reg=0x%02x)", cpi, rb);
+            return 0;
+        }
+        LOG_WRN("PMW3610 CPI mismatch on attempt %d: wrote 0x%02x, read 0x%02x",
+                attempt + 1, value, rb);
+        k_busy_wait(T_CLOCK_ON_DELAY_US);
     }
 
-    struct pixart_data *dev_data = dev->data;
-    dev_data->curr_cpi = cpi;
-
-    return 0;
+    LOG_ERR("Failed to set/verify CPI %u (err=%d, rb=0x%02x)", cpi, err, rb);
+    return err ? err : -EIO;
 }
 
 static int set_cpi_if_needed(const struct device *dev, uint32_t cpi) {
@@ -593,15 +586,15 @@ static int pmw3610_async_init_configure(const struct device *dev) {
         err = reg_read(dev, reg, buf);
     }
 
-    // cpi
-    if (!err) {
-        err = set_cpi(dev, pmw3610_get_active_cpi());
-    }
-
-    // set performace register: run mode, vel_rate, poshi_rate, poslo_rate
+    // set performace register first: run mode, vel_rate, poshi_rate, poslo_rate
     if (!err) {
         err = reg_write(dev, PMW3610_REG_PERFORMANCE, PMW3610_PERFORMANCE_VALUE);
         LOG_INF("Set performance register (reg value 0x%x)", PMW3610_PERFORMANCE_VALUE);
+    }
+
+    // cpi
+    if (!err) {
+        err = set_cpi(dev, pmw3610_get_active_cpi());
     }
 
     // required downshift and rate registers
@@ -956,6 +949,7 @@ static int pmw3610_pm_control(const struct device *dev, enum pm_device_action ac
             LOG_ERR("Failed to send wakeup command: %d", ret);
             return ret;
         }
+        data->curr_cpi = 0;
         
         // Re-enable interrupt if device was initialized properly
         if (data->ready) {

@@ -18,6 +18,7 @@ extern "C" {
 #define T_SRX 1          /* 250 ns (rounded to 1 us) */
 #define T_SWX 30         /* SWW: 30 us, SWR: 20 us */
 #define T_BEXIT 1        /* 250 ns (rounded to 1us)*/
+#define T_CLOCK_ON_DELAY_US 300 /* SPI clock-on stabilization delay after 0x41=0xBA */
 
 /* Sensor registers (addresses) */
 #define PMW3610_REG_PRODUCT_ID 0x00
